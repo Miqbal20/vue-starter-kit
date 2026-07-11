@@ -41,6 +41,12 @@ docker compose up --build     # builds the static bundle behind nginx, serves on
 - **Vite bakes `VITE_API_BASE_URL` into the bundle at build time** — there's no server-side process to inject config at runtime for a static SPA. `docker-compose.yml` passes it as a build arg (`args.VITE_API_BASE_URL`, defaulting to `${VITE_API_BASE_URL}` from `.env` if present, else `http://localhost:3000`). Pointing this image at a different backend means rebuilding with a different `--build-arg VITE_API_BASE_URL=...`, not just changing an env var at container start.
 - `docker/nginx.conf` has a SPA fallback (`try_files ... /index.html`) so refreshing on a client-side route (e.g. `/items`) doesn't 404.
 
+## Deploying to Vercel
+
+`vercel.json` sets the Vite framework preset, `bun install`/`bun run build`, `dist/` as the output, and a catch-all rewrite to `index.html` (needed because Vue Router uses history mode — without it, refreshing on `/items` 404s).
+
+Set `VITE_API_BASE_URL` in the Vercel project's Environment Variables (per environment: Production/Preview/Development) before deploying — Vite bakes it into the bundle at build time, and Vercel already rebuilds per deployment, so this fits Vercel's model without the extra runtime-config machinery a long-lived Docker image would need. Point it at the backend's Vercel deployment URL if that's deployed too (see the backend's own README — it requires `DB_TYPE=postgres` there).
+
 ## Configuration
 
 | Var | Purpose |
@@ -54,9 +60,8 @@ The backend must allow this app's origin via CORS (`CORS_ORIGIN` in the backend'
 ```
 src/
   components/
-    ui/           reusable base components (BaseButton, BaseModal, Pagination, ToastContainer, ...)
+    ui/           reusable base components (BaseButton, BaseModal, ResourceFormModal, Pagination, ToastContainer, ...)
     layout/        AppShell, AppSidebar, AppHeader
-    items/ roles/ permissions/   resource-specific form modals
   composables/     useToast, useApiError
   lib/             api-client.ts (axios instance + envelope unwrapping)
   router/          Vue Router config + auth guard
