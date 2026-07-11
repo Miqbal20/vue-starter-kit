@@ -1,6 +1,6 @@
 # Vue Boilerplate
 
-A simple Vue 3 + TypeScript + Tailwind CSS v4 + Vite frontend boilerplate, wired up to the [`hono-boilerplate-template`](../hono-boilerplate-template) backend. Clean UI, dark-blue accent theme.
+A simple Vue 3 + TypeScript + Tailwind CSS v4 + Vite frontend boilerplate, wired up to the [`hono-boilerplate-template`](https://github.com/Miqbal20/hono-boilerplate-template) backend. Clean UI, dark-blue accent theme.
 
 ## Description
 
