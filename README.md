@@ -31,6 +31,16 @@ bun run test:watch     # Vitest in watch mode
 
 Log in with a user seeded on the backend (`bun run db:seed` in `hono-boilerplate-template`).
 
+## Docker
+
+```bash
+docker compose up --build     # builds the static bundle behind nginx, serves on http://localhost:5173
+```
+
+- Single-stage-visible but internally two-stage `Dockerfile`: `build` (Bun, `vite build`) → `runtime` (`nginx-unprivileged`, non-root, serves the static output on port 8080, mapped to host `5173`).
+- **Vite bakes `VITE_API_BASE_URL` into the bundle at build time** — there's no server-side process to inject config at runtime for a static SPA. `docker-compose.yml` passes it as a build arg (`args.VITE_API_BASE_URL`, defaulting to `${VITE_API_BASE_URL}` from `.env` if present, else `http://localhost:3000`). Pointing this image at a different backend means rebuilding with a different `--build-arg VITE_API_BASE_URL=...`, not just changing an env var at container start.
+- `docker/nginx.conf` has a SPA fallback (`try_files ... /index.html`) so refreshing on a client-side route (e.g. `/items`) doesn't 404.
+
 ## Configuration
 
 | Var | Purpose |
