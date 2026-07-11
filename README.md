@@ -1,0 +1,62 @@
+# Vue Boilerplate
+
+A simple Vue 3 + TypeScript + Tailwind CSS v4 + Vite frontend boilerplate, wired up to the [`hono-boilerplate-template`](../hono-boilerplate-template) backend. Clean UI, dark-blue accent theme.
+
+## Description
+
+Consumes every endpoint of the sibling Hono CRUD API: JWT auth, a dashboard summary, full items CRUD, and RBAC management (roles, permissions, and their assignments). Meant as a starting point to fork for a new project, not a finished product.
+
+## Prerequisites
+
+- [Bun](https://bun.sh) (or Node.js 20.19+/22.12+ with npm/pnpm)
+- The `hono-boilerplate-template` backend running locally (see its own README) — this app has nothing to talk to without it
+
+## Installation
+
+```bash
+bun install
+cp .env.example .env      # point VITE_API_BASE_URL at your running backend
+```
+
+## Usage
+
+```bash
+bun run dev         # start the Vite dev server (http://localhost:5173)
+bun run build        # type-check + production build to dist/
+bun run preview       # preview the production build locally
+bun run typecheck      # vue-tsc, no emit
+bun run test          # run the Vitest suite once
+bun run test:watch     # Vitest in watch mode
+```
+
+Log in with a user seeded on the backend (`bun run db:seed` in `hono-boilerplate-template`).
+
+## Configuration
+
+| Var | Purpose |
+|---|---|
+| `VITE_API_BASE_URL` | Base URL of the Hono backend, e.g. `http://localhost:4000` |
+
+The backend must allow this app's origin via CORS (`CORS_ORIGIN` in the backend's `.env`, default `http://localhost:5173`).
+
+## Project structure
+
+```
+src/
+  components/
+    ui/           reusable base components (BaseButton, BaseModal, Pagination, ToastContainer, ...)
+    layout/        AppShell, AppSidebar, AppHeader
+    items/ roles/ permissions/   resource-specific form modals
+  composables/     useToast, useApiError
+  lib/             api-client.ts (axios instance + envelope unwrapping)
+  router/          Vue Router config + auth guard
+  services/        one module per backend resource (auth, dashboard, item, role, permission)
+  stores/          auth.store.ts (Pinia)
+  test/            Vitest setup + shared MSW server
+  types/           api.ts — TS types mirroring the backend's zod schemas
+  views/           page components, one per route
+```
+
+## Testing
+
+[Vitest](https://vitest.dev) + [`@vue/test-utils`](https://test-utils.vuejs.org) + [MSW](https://mswjs.io) (intercepts HTTP at the network boundary — real `apiClient`/service code runs against mocked responses, nothing internal is mocked). Tests are colocated next to the code they cover (`Foo.vue` → `Foo.spec.ts`). Covers the auth store, the API client's error/401 handling, representative service request-shaping, and UI components with real logic (`Pagination`, `BaseInput`, `BaseModal`). Purely presentational components (`BaseButton`, `BaseCard`, `Spinner`, ...) are intentionally untested.
