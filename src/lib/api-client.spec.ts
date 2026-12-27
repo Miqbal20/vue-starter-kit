@@ -1,4 +1,4 @@
-import { HttpResponse, http } from "msw";
+import { HttpResponse, http } from "msw/http";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { server } from "@/test/msw-server";
@@ -62,7 +62,10 @@ describe("apiClient response interceptor", () => {
     localStorage.setItem("auth_user", JSON.stringify({ id: 1, email: "a@b.com", name: "A" }));
     server.use(
       http.get(`${BASE_URL}/secure`, () =>
-        HttpResponse.json({ success: false, error: { code: "UNAUTHORIZED", message: "Invalid or expired token" } }, { status: 401 }),
+        HttpResponse.json(
+          { success: false, error: { code: "UNAUTHORIZED", message: "Invalid or expired token" } },
+          { status: 401 },
+        ),
       ),
     );
 
@@ -79,7 +82,11 @@ describe("apiClient response interceptor", () => {
       // Axios's same-origin check needs a real, absolute `href` to parse - a
       // bare `{ pathname, href: "/items" }` stub throws inside axios itself.
       vi.stubGlobal("location", { pathname: "/items", href: "http://localhost:3000/items" });
-      server.use(http.get(`${BASE_URL}/secure`, () => HttpResponse.json({ success: false, error: { code: "UNAUTHORIZED", message: "Expired" } }, { status: 401 })));
+      server.use(
+        http.get(`${BASE_URL}/secure`, () =>
+          HttpResponse.json({ success: false, error: { code: "UNAUTHORIZED", message: "Expired" } }, { status: 401 }),
+        ),
+      );
 
       await expect(apiClient.get("/secure")).rejects.toBeInstanceOf(ApiError);
 
@@ -88,7 +95,11 @@ describe("apiClient response interceptor", () => {
 
     it("does not re-trigger a redirect when already on /login (avoids a redirect loop)", async () => {
       vi.stubGlobal("location", { pathname: "/login", href: "http://localhost:3000/login" });
-      server.use(http.get(`${BASE_URL}/secure`, () => HttpResponse.json({ success: false, error: { code: "UNAUTHORIZED", message: "Bad login" } }, { status: 401 })));
+      server.use(
+        http.get(`${BASE_URL}/secure`, () =>
+          HttpResponse.json({ success: false, error: { code: "UNAUTHORIZED", message: "Bad login" } }, { status: 401 }),
+        ),
+      );
 
       await expect(apiClient.get("/secure")).rejects.toBeInstanceOf(ApiError);
 

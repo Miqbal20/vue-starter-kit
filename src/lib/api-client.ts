@@ -42,7 +42,9 @@ apiClient.interceptors.response.use(
 
     const body = error.response?.data;
     if (body && "error" in body) {
-      return Promise.reject(new ApiError(body.error.code, body.error.message, error.response!.status, body.error.details));
+      return Promise.reject(
+        new ApiError(body.error.code, body.error.message, error.response!.status, body.error.details),
+      );
     }
 
     return Promise.reject(new ApiError("NETWORK_ERROR", error.message, error.response?.status ?? 0));

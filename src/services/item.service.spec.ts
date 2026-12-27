@@ -1,4 +1,4 @@
-import { HttpResponse, http } from "msw";
+import { HttpResponse, http } from "msw/http";
 import { describe, expect, it } from "vitest";
 
 import { server } from "@/test/msw-server";
@@ -16,7 +16,16 @@ describe("ItemService.list", () => {
         expect(url.searchParams.get("pageSize")).toBe("5");
         return HttpResponse.json({
           success: true,
-          data: [{ id: 1, name: "First item", description: null, userId: 1, createdAt: "2026-01-01", updatedAt: "2026-01-01" }],
+          data: [
+            {
+              id: 1,
+              name: "First item",
+              description: null,
+              userId: 1,
+              createdAt: "2026-01-01",
+              updatedAt: "2026-01-01",
+            },
+          ],
           meta: { pagination: { page: 2, pageSize: 5, total: 6 } },
         });
       }),
@@ -36,7 +45,10 @@ describe("ItemService.create", () => {
         const body = await request.json();
         expect(body).toEqual({ name: "New item", description: "desc" });
         return HttpResponse.json(
-          { success: true, data: { id: 9, name: "New item", description: "desc", userId: 1, createdAt: "t", updatedAt: "t" } },
+          {
+            success: true,
+            data: { id: 9, name: "New item", description: "desc", userId: 1, createdAt: "t", updatedAt: "t" },
+          },
           { status: 201 },
         );
       }),

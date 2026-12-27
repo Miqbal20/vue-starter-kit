@@ -46,12 +46,12 @@ function openEditForm(role: Role) {
 async function handleFormSubmit(payload: { name: string; description: string }) {
   saving.value = true;
   try {
-    const body = { name: payload.name, description: payload.description || undefined };
     if (editingRole.value) {
-      await RoleService.update(editingRole.value.id, body);
+      // Send "" as is: the API keeps the old value for omitted fields.
+      await RoleService.update(editingRole.value.id, payload);
       toast.success("Role updated");
     } else {
-      await RoleService.create(body);
+      await RoleService.create({ name: payload.name, description: payload.description || undefined });
       toast.success("Role created");
     }
     formOpen.value = false;
@@ -90,14 +90,22 @@ onMounted(loadRoles);
 
     <Spinner v-if="loading" label="Loading roles" />
 
-    <EmptyState v-else-if="roles.length === 0" title="No roles yet" description="Create a role to assign permissions to users.">
+    <EmptyState
+      v-else-if="roles.length === 0"
+      title="No roles yet"
+      description="Create a role to assign permissions to users."
+    >
       <template #action>
         <BaseButton @click="openCreateForm">New role</BaseButton>
       </template>
     </EmptyState>
 
     <ul v-else class="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white">
-      <li v-for="role in roles" :key="role.id" class="flex items-center justify-between px-4 py-3 text-sm hover:bg-slate-50">
+      <li
+        v-for="role in roles"
+        :key="role.id"
+        class="flex items-center justify-between px-4 py-3 text-sm hover:bg-slate-50"
+      >
         <router-link :to="{ name: 'role-detail', params: { id: role.id } }" class="flex-1">
           <p class="font-medium text-slate-800">{{ role.name }}</p>
           <p class="text-slate-500">{{ role.description || "No description" }}</p>
