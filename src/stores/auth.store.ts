@@ -4,9 +4,21 @@ import { computed, ref } from "vue";
 import { AuthService, type LoginPayload } from "@/services/auth.service";
 import type { User } from "@/types/api";
 
+/** A corrupted entry ends the session instead of crashing the app on startup. */
+function readStoredUser(): User | null {
+  try {
+    return JSON.parse(localStorage.getItem("auth_user") ?? "null") as User | null;
+  } catch {
+    localStorage.removeItem("auth_token");
+    localStorage.removeItem("auth_user");
+    return null;
+  }
+}
+
 export const useAuthStore = defineStore("auth", () => {
+  // Read the user first: it clears the token too when the stored session is corrupt.
+  const user = ref<User | null>(readStoredUser());
   const token = ref<string | null>(localStorage.getItem("auth_token"));
-  const user = ref<User | null>(JSON.parse(localStorage.getItem("auth_user") ?? "null"));
 
   const isAuthenticated = computed(() => Boolean(token.value));
 

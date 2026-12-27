@@ -1,4 +1,4 @@
-import { HttpResponse, http } from "msw";
+import { HttpResponse, http } from "msw/http";
 import { createPinia, setActivePinia } from "pinia";
 import { beforeEach, describe, expect, it } from "vitest";
 
@@ -38,13 +38,20 @@ describe("useAuthStore", () => {
     expect(auth.isAuthenticated).toBe(true);
     expect(auth.user).toEqual({ id: 1, email: "admin@example.com", name: "Admin" });
     expect(localStorage.getItem("auth_token")).toBe("jwt-abc");
-    expect(JSON.parse(localStorage.getItem("auth_user")!)).toEqual({ id: 1, email: "admin@example.com", name: "Admin" });
+    expect(JSON.parse(localStorage.getItem("auth_user")!)).toEqual({
+      id: 1,
+      email: "admin@example.com",
+      name: "Admin",
+    });
   });
 
   it("rejects on invalid credentials and stays unauthenticated", async () => {
     server.use(
       http.post(`${BASE_URL}/auth/login`, () =>
-        HttpResponse.json({ success: false, error: { code: "UNAUTHORIZED", message: "Invalid email or password" } }, { status: 401 }),
+        HttpResponse.json(
+          { success: false, error: { code: "UNAUTHORIZED", message: "Invalid email or password" } },
+          { status: 401 },
+        ),
       ),
     );
     const auth = useAuthStore();
@@ -68,6 +75,18 @@ describe("useAuthStore", () => {
     await auth.login({ email: "a@b.com", password: "x" });
 
     auth.logout();
+
+    expect(auth.isAuthenticated).toBe(false);
+    expect(auth.user).toBeNull();
+    expect(localStorage.getItem("auth_token")).toBeNull();
+    expect(localStorage.getItem("auth_user")).toBeNull();
+  });
+
+  it("discards a corrupted persisted session instead of throwing", () => {
+    localStorage.setItem("auth_token", "jwt-abc");
+    localStorage.setItem("auth_user", "{not json");
+
+    const auth = useAuthStore();
 
     expect(auth.isAuthenticated).toBe(false);
     expect(auth.user).toBeNull();

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, useId, watch } from "vue";
+import { useEventListener } from "@vueuse/core";
+import { onUnmounted, useId, watch } from "vue";
 
 interface Props {
   open: boolean;
@@ -15,14 +16,19 @@ function onKeydown(event: KeyboardEvent) {
   if (event.key === "Escape" && props.open) emit("close");
 }
 
-onMounted(() => document.addEventListener("keydown", onKeydown));
-onUnmounted(() => document.removeEventListener("keydown", onKeydown));
+useEventListener(document, "keydown", onKeydown);
+onUnmounted(() => {
+  if (props.open) document.body.style.overflow = "";
+});
 
+// Only release a lock this instance took: closed modals must not unlock an open one.
 watch(
   () => props.open,
-  (isOpen) => {
-    document.body.style.overflow = isOpen ? "hidden" : "";
+  (isOpen, wasOpen) => {
+    if (isOpen) document.body.style.overflow = "hidden";
+    else if (wasOpen) document.body.style.overflow = "";
   },
+  { immediate: true },
 );
 </script>
 

@@ -43,7 +43,11 @@ async function load() {
   }
 }
 
-async function togglePermission(action: (roleId: number, permissionId: number) => Promise<void>, permissionId: number, successMessage: string) {
+async function togglePermission(
+  action: (roleId: number, permissionId: number) => Promise<void>,
+  permissionId: number,
+  successMessage: string,
+) {
   if (!role.value) return;
   busyPermissionId.value = permissionId;
   try {
@@ -124,7 +128,11 @@ onMounted(load);
         <BaseCard>
           <h2 class="mb-3 text-sm font-semibold text-slate-700">Available permissions</h2>
           <ul v-if="availablePermissions.length" class="space-y-2">
-            <li v-for="permission in availablePermissions" :key="permission.id" class="flex items-center justify-between">
+            <li
+              v-for="permission in availablePermissions"
+              :key="permission.id"
+              class="flex items-center justify-between"
+            >
               <BaseBadge>{{ permission.name }}</BaseBadge>
               <BaseButton
                 size="sm"

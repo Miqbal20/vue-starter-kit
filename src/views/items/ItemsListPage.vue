@@ -30,8 +30,14 @@ async function loadItems() {
   loading.value = true;
   try {
     const result = await ItemService.list({ page: page.value, pageSize: pageSize.value });
-    items.value = result.data;
     total.value = result.meta.pagination.total;
+    // Deleting the last row of the last page leaves `page` out of range.
+    const lastPage = Math.max(1, Math.ceil(total.value / pageSize.value));
+    if (page.value > lastPage) {
+      page.value = lastPage;
+      return await loadItems();
+    }
+    items.value = result.data;
   } catch (err) {
     toast.error(getErrorMessage(err));
   } finally {
@@ -57,12 +63,12 @@ function openEditForm(item: Item) {
 async function handleFormSubmit(payload: { name: string; description: string }) {
   saving.value = true;
   try {
-    const body = { name: payload.name, description: payload.description || undefined };
     if (editingItem.value) {
-      await ItemService.update(editingItem.value.id, body);
+      // Send "" as is: the API keeps the old value for omitted fields.
+      await ItemService.update(editingItem.value.id, payload);
       toast.success("Item updated");
     } else {
-      await ItemService.create(body);
+      await ItemService.create({ name: payload.name, description: payload.description || undefined });
       toast.success("Item created");
     }
     formOpen.value = false;
@@ -101,7 +107,11 @@ onMounted(loadItems);
 
     <Spinner v-if="loading" label="Loading items" />
 
-    <EmptyState v-else-if="items.length === 0" title="No items yet" description="Create your first item to get started.">
+    <EmptyState
+      v-else-if="items.length === 0"
+      title="No items yet"
+      description="Create your first item to get started."
+    >
       <template #action>
         <BaseButton @click="openCreateForm">New item</BaseButton>
       </template>
@@ -139,6 +149,7 @@ onMounted(loadItems);
       :open="formOpen"
       :title="editingItem ? 'Edit item' : 'New item'"
       name-placeholder="Item name"
+      :name-max-length="255"
       :initial-name="editingItem?.name"
       :initial-description="editingItem?.description ?? ''"
       :saving="saving"

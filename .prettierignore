@@ -1,0 +1,6 @@
+dist
+coverage
+graphify-out
+bun.lock
+*.md
+*.tsbuildinfo

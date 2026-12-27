@@ -59,4 +59,23 @@ describe("BaseModal", () => {
 
     expect(wrapper.emitted("close")).toHaveLength(1);
   });
+
+  it("locks body scroll when mounted already open and releases it on unmount", () => {
+    const wrapper = mount(BaseModal, { props: { open: true, title: "Confirm" }, attachTo: document.body });
+    expect(document.body.style.overflow).toBe("hidden");
+
+    wrapper.unmount();
+
+    expect(document.body.style.overflow).toBe("");
+  });
+
+  it("does not release another modal's scroll lock when a closed one unmounts", () => {
+    const open = mount(BaseModal, { props: { open: true, title: "Open" }, attachTo: document.body });
+    const closed = mount(BaseModal, { props: { open: false, title: "Closed" }, attachTo: document.body });
+
+    closed.unmount();
+
+    expect(document.body.style.overflow).toBe("hidden");
+    open.unmount();
+  });
 });

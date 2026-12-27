@@ -6,4 +6,5 @@ dist/
 .DS_Store
 .claude/
 .developments/
-bun.lock
+*.tsbuildinfo
+graphify-out/

@@ -8,7 +8,7 @@ Consumes every endpoint of the sibling Hono CRUD API: JWT auth, a dashboard summ
 
 ## Prerequisites
 
-- [Bun](https://bun.sh) (or Node.js 20.19+/22.12+ with npm/pnpm)
+- [Bun](https://bun.sh) (or Node.js 22.22.2+ / 24.15+ with npm/pnpm)
 - The `hono-boilerplate-template` backend running locally (see its own README) — this app has nothing to talk to without it
 
 ## Installation
@@ -25,6 +25,8 @@ bun run dev         # start the Vite dev server (http://localhost:5173)
 bun run build        # type-check + production build to dist/
 bun run preview       # preview the production build locally
 bun run typecheck      # vue-tsc, no emit
+bun run lint           # ESLint (bun run lint:fix to auto-fix)
+bun run format         # Prettier (bun run format:check in CI)
 bun run test          # run the Vitest suite once
 bun run test:watch     # Vitest in watch mode
 ```
@@ -65,12 +67,19 @@ src/
   composables/     useToast, useApiError
   lib/             api-client.ts (axios instance + envelope unwrapping)
   router/          Vue Router config + auth guard
+  schemas/         Zod form schemas (mirror the backend's validation)
   services/        one module per backend resource (auth, dashboard, item, role, permission)
   stores/          auth.store.ts (Pinia)
   test/            Vitest setup + shared MSW server
   types/           api.ts — TS types mirroring the backend's zod schemas
   views/           page components, one per route
 ```
+
+## Libraries
+
+- **Forms & validation:** [TanStack Form](https://tanstack.com/form) + [Zod](https://zod.dev) — see `LoginPage.vue` and `ResourceFormModal.vue`.
+- **Utilities:** [VueUse](https://vueuse.org).
+- **Tooling:** ESLint (flat config, `eslint.config.ts`), Prettier, and Vue DevTools as a dev-server overlay.
 
 ## Testing
 
